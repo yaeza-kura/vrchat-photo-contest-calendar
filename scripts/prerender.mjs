@@ -173,7 +173,7 @@ ul.events .d{display:block;font-size:.75rem;color:var(--sub)}
 footer{border-top:1px solid var(--border);margin-top:2rem;padding:1.5rem 1rem;text-align:center;font-size:.8rem;color:var(--sub)}
 `;
 
-function page({ path, title, description, body, jsonld }) {
+function page({ path, title, description, body, jsonld, index = true }) {
   const url = SITE_URL + path;
   return `<!DOCTYPE html>
 <html lang="ja">
@@ -182,6 +182,7 @@ function page({ path, title, description, body, jsonld }) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+<meta name="robots" content="${index ? 'index, follow' : 'noindex, follow'}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(title)}">
@@ -244,8 +245,9 @@ ${e.url ? `<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">�
 </article>
 ${related.length ? `<h2>ほかの開催中・開催予定のVRChatフォトコン</h2>\n<ul class="events">\n${listItems(related, today)}\n</ul>` : ''}
 <p style="margin-top:1.5rem"><a href="../">VRChatフォトコンカレンダーで開催中のフォトコンを見る</a></p>`;
+  // 終了したフォトコンのページは情報が少ないため検索結果に出さない（薄いページの量産を避ける）
   return page({
-    path, title, description, body,
+    path, title, description, body, index: st.key !== 'ended',
     jsonld: [
       ld(eventLd(e)),
       breadcrumb([['ホーム', SITE_URL], ['フォトコン一覧', SITE_URL + 'events/'], [e.name, SITE_URL + path]]),
@@ -339,7 +341,8 @@ for (const e of all) {
   const file = `${eventId(e)}.html`;
   keep.add(file);
   const related = events.filter(x => x !== e).slice(0, 8);
-  pages.push([eventPath(e), await writeIfChanged(new URL(file, EVENTS_DIR), renderEventPage(e, today, related))]);
+  const changed = await writeIfChanged(new URL(file, EVENTS_DIR), renderEventPage(e, today, related));
+  if (status(e, today).key !== 'ended') pages.push([eventPath(e), changed]);
 }
 pages.push(['events/', await writeIfChanged(new URL('index.html', EVENTS_DIR), renderArchive(all, today))]);
 for (const f of await readdir(EVENTS_DIR)) {
