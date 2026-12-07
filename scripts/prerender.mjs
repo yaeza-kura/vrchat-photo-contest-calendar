@@ -10,7 +10,6 @@ const INDEX = new URL('../index.html', import.meta.url);
 const SITEMAP = new URL('../sitemap.xml', import.meta.url);
 const EVENTS_DIR = new URL('../events/', import.meta.url);
 const SITE_NAME = 'VRChatフォトコンカレンダー';
-const PUBLISHED = '2026-01-27';
 
 // RFC 4180 準拠のCSVパーサ（"" エスケープ、セル内改行に対応）
 function parseCSV(text) {
@@ -205,7 +204,7 @@ ${jsonld.map(j => `<script type="application/ld+json">\n${j}\n</script>`).join('
 ${body}
 </main>
 <footer>
-<p><a href="../">${SITE_NAME}</a>（${PUBLISHED.slice(0, 4)}年${Number(PUBLISHED.slice(5, 7))}月公開）は、VRChatで開催されるフォトコンテストの開催情報・締め切りをまとめているサイトです。</p>
+<p><a href="../">${SITE_NAME}</a>は、VRChatで開催されるフォトコンテストの開催情報・締め切りをまとめているサイトです。</p>
 <p><a href="./">フォトコン一覧（過去の開催を含む）</a></p>
 </footer>
 </body>
