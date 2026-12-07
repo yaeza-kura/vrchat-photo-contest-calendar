@@ -1,0 +1,39 @@
+name: Prerender events
+
+# スプレッドシートのフォトコン情報を index.html に書き込み、検索エンジンが読めるようにする
+on:
+  schedule:
+    - cron: '5 15 * * *'   # 毎日 0:05 JST
+    - cron: '5 3 * * *'    # 毎日 12:05 JST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [index.html, scripts/prerender.mjs]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prerender
+  cancel-in-progress: false
+
+jobs:
+  prerender:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/prerender.mjs
+      - name: Commit changes
+        run: |
+          if git diff --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sitemap.xml
+          git commit -m "フォトコン一覧を更新"
+          git push
