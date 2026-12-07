@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [index.html, scripts/prerender.mjs]
+    paths: [index.html, scripts/prerender.mjs, .github/workflows/prerender.yml]
 
 permissions:
   contents: write
@@ -28,12 +28,12 @@ jobs:
       - run: node scripts/prerender.mjs
       - name: Commit changes
         run: |
-          if git diff --quiet; then
+          git add index.html sitemap.xml events/
+          if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html sitemap.xml
           git commit -m "フォトコン一覧を更新"
           git push

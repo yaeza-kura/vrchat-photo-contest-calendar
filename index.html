@@ -39,7 +39,8 @@
         "name": "VRChatフォトコンカレンダー",
         "alternateName": ["VRCフォトコンカレンダー", "VRChat Photo Contest Calendar"],
         "url": "https://yaeza-kura.github.io/vrchat-photo-contest-calendar/",
-        "inLanguage": "ja"
+        "inLanguage": "ja",
+        "datePublished": "2026-01-27"
       },
       {
         "@type": "WebPage",
@@ -328,6 +329,8 @@
 }
 </script>
 <!-- EVENTS-JSONLD:END -->
+  <!-- EVENT-PATHS:START -->
+  <!-- EVENT-PATHS:END -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -540,6 +543,11 @@
       font-size: 0.9rem;
     }
 
+    .event-list-item .name a {
+      color: inherit;
+      text-decoration: none;
+    }
+
     .event-list-item .date {
       font-size: 0.75rem;
       color: var(--text-secondary);
@@ -659,6 +667,19 @@
       margin-bottom: 0;
     }
 
+    .footer-links {
+      margin-top: 1.5rem;
+    }
+
+    .footer-links a {
+      color: var(--accent);
+    }
+
+    .footer-since {
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+    }
+
     /* Footer */
     .footer {
       text-align: center;
@@ -740,7 +761,7 @@
   <section class="about-section">
     <div class="about-inner">
       <h2>VRCフォトコンカレンダーについて</h2>
-      <p>VRChatフォトコンカレンダーは、VRChat上で開催されるフォトコンテスト・写真コンテストの情報をまとめたサイトです。開催中のイベントの締め切り日や、これから開催予定のフォトコンを一覧で確認できます。</p>
+      <p>VRChatフォトコンカレンダーは、2026年1月から運営している、VRChat上で開催されるフォトコンテスト・写真コンテストの情報をまとめたサイトです。開催中のイベントの締め切り日や、これから開催予定のフォトコンを一覧で確認できます。</p>
       <p>イベントの詳細情報、応募方法、主催者情報を簡単に検索・閲覧でき、参加したいフォトコンを見逃しません。VRChat内での撮影やスクリーンショットが好きな方はぜひご活用ください。</p>
       <p>掲載するフォトコンテスト情報は随時募集しています。開催情報をお持ちの方は、ページ下部の「イベントを追加する」ボタンからお知らせください。</p>
 
@@ -761,6 +782,8 @@
       </svg>
       イベントを追加する
     </a>
+    <p class="footer-links"><a href="events/">過去のフォトコンを含む一覧</a></p>
+    <p class="footer-since">VRChatフォトコンカレンダー（2026年1月公開）</p>
   </footer>
   <script async src="https://platform.twitter.com/widgets.js"></script>
   <script>
@@ -914,6 +937,7 @@
           </div>
           ` : ''}
           ${event.url ? renderUrlField(event.url) : ''}
+          ${eventPagePath(event) ? `<div class="event-field"><a href="${eventPagePath(event)}">このフォトコンの個別ページを開く</a></div>` : ''}
         </div>
       `).join('');
 
@@ -956,7 +980,7 @@
         }
         return `
           <article class="event-list-item" data-event="${escapeHtml(event.name)}">
-            <h3 class="name">${escapeHtml(event.name)}</h3>
+            <h3 class="name">${eventPagePath(event) ? `<a href="${eventPagePath(event)}">${escapeHtml(event.name)}</a>` : escapeHtml(event.name)}</h3>
             <div class="date">${formatDate(event.startDate, event.startTime)} 〜 ${formatDate(event.endDate, event.endTime)}</div>
             <div class="remaining${isOngoing ? '' : ' upcoming'}">${remainingText}</div>
           </article>
@@ -964,7 +988,9 @@
       }).join('');
 
       list.querySelectorAll('.event-list-item').forEach(item => {
-        item.addEventListener('click', () => {
+        item.addEventListener('click', ev => {
+          // 一覧のリンクは検索エンジン向け。通常クリックでは詳細パネルを開く
+          if (ev.target.closest('a') && !(ev.ctrlKey || ev.metaKey || ev.shiftKey)) ev.preventDefault();
           const eventName = item.dataset.event;
           const event = events.find(e => e.name === eventName);
           if (event) {
@@ -976,6 +1002,11 @@
           }
         });
       });
+    }
+
+    // 事前生成した個別ページのパス（scripts/prerender.mjs が埋め込む）
+    function eventPagePath(event) {
+      return (window.EVENT_PATHS || {})[event.name] || null;
     }
 
     // HTMLエスケープ
